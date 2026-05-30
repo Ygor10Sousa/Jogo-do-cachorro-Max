@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Mochila do Cachorrinho Max</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <div id="controls-container">
+        <button id="theme-toggle" class="control-btn" aria-label="Alternar modo">☀️</button>
+        <button id="audio-toggle" class="control-btn" aria-label="Alternar áudio">🔊</button>
+        <button id="settings-toggle" class="control-btn" aria-label="Configurações">⚙️</button>
+    </div>
+
+    <div id="settings-modal" class="hidden">
+        <div class="settings-content">
+            <h2>Configurações</h2>
+            
+            <div class="settings-group">
+                <label for="difficulty-select">Dificuldade do Jogo:</label>
+                <select id="difficulty-select" class="settings-select">
+                    <option value="easy">Fácil (2 Opções)</option>
+                    <option value="medium">Médio (3 Opções)</option>
+                    <option value="hard">Difícil (4 Opções)</option>
+                </select>
+            </div>
+
+            <button id="sound-btn" class="settings-btn" style="background-color: #F39C12;">Som 🎵</button>
+            <button id="performance-btn" class="settings-btn" style="background-color: #8E44AD;">Desempenho 📊</button>
+            <button id="reset-progress-btn" class="settings-btn">Zerar Progresso</button>
+            <button id="change-name-btn" class="settings-btn">Trocar Nome</button>
+            <button id="close-settings-btn" class="settings-btn close-btn">Fechar</button>
+        </div>
+    </div>
+
+    <div id="sound-modal" class="hidden">
+        <div class="dashboard-content" style="max-width: 500px;">
+            <h2 style="color: #F39C12; margin-bottom: 5px;">Som 🎵</h2>
+            <p style="font-size: 1.2rem; margin-bottom: 25px;">Ajuste os volumes para uma experiência confortável.</p>
+
+            <div class="slider-group">
+                <label for="vol-instrumental">Música Ambiente</label>
+                <div class="slider-row">
+                    <input type="range" id="vol-instrumental" min="0" max="100" value="30">
+                    <span id="val-instrumental" class="vol-value">30%</span>
+                </div>
+            </div>
+
+            <div class="slider-group">
+                <label for="vol-speech">Voz das Figuras</label>
+                <div class="slider-row">
+                    <input type="range" id="vol-speech" min="0" max="100" value="80">
+                    <span id="val-speech" class="vol-value">80%</span>
+                </div>
+            </div>
+
+            <div class="slider-group">
+                <label for="vol-success">Som de Acerto</label>
+                <div class="slider-row">
+                    <input type="range" id="vol-success" min="0" max="100" value="50">
+                    <span id="val-success" class="vol-value">50%</span>
+                </div>
+            </div>
+
+            <div class="slider-group">
+                <label for="vol-instructions">Voz das Instruções (Como Jogar)</label>
+                <div class="slider-row">
+                    <input type="range" id="vol-instructions" min="0" max="100" value="80">
+                    <span id="val-instructions" class="vol-value">80%</span>
+                </div>
+            </div>
+
+            <button id="close-sound-btn" class="settings-btn close-btn" style="margin-top: 20px;">Voltar</button>
+        </div>
+    </div>
+
+    <div id="performance-modal" class="hidden">
+        <div class="dashboard-content">
+            <h2 style="color: #8E44AD; margin-bottom: 5px;">Evolução e Desempenho 📊</h2>
+            <p style="font-size: 1.2rem; margin-bottom: 15px;">Acompanhe o histórico de tentativas separadas por jogador.</p>
+            
+            <div class="settings-group" style="flex-direction: row; justify-content: center; align-items: center; gap: 10px;">
+                <label for="history-filter" style="font-size: 1.3rem;">Período:</label>
+                <select id="history-filter" class="settings-select" style="font-size: 1.2rem; padding: 5px 10px;">
+                    <option value="all">Todo o Período</option>
+                    <option value="day">Hoje</option>
+                    <option value="week">Esta Semana</option>
+                    <option value="month">Este Mês</option>
+                    <option value="year">Este Ano</option>
+                </select>
+            </div>
+
+            <div id="dashboard-stats" class="dashboard-stats-container"></div>
+            
+            <button id="close-performance-btn" class="settings-btn close-btn" style="margin-top: 15px;">Voltar</button>
+        </div>
+    </div>
+
+    <div id="start-screen">
+        <h1 class="game-title">A Mochila do Max</h1>
+        <div class="max-animated-hero">🐶🎒</div>
+        <button id="start-button">Iniciar Jogo</button>
+    </div>
+
+    <div id="instructions-screen" class="hidden fade-out">
+        <div class="instructions-content">
+            <h2 style="color: #8E44AD; margin-bottom: 20px; font-size: 3.5rem;">Como jogar?</h2>
+            
+            <p id="instructions-text" style="font-size: 2rem; margin-bottom: 30px; line-height: 1.5;">
+                O Cachorrinho Max precisa da sua ajuda para arrumar a mochila!<br><br>
+                Olhe para o balãozinho de pensamento dele e clique na figura certa embaixo para guardar na mochila. Se errar, não tem problema, tente de novo!
+            </p>
+            
+            <button id="read-instructions-btn" class="audio-btn" style="width: 80px; height: 80px; font-size: 3rem; margin-bottom: 30px;" aria-label="Ouvir as instruções">🔊</button>
+            
+            <button id="continue-to-name-btn" class="settings-btn" style="background-color: #4CAF50; width: 100%; max-width: 300px;">Entendi!</button>
+        </div>
+    </div>
+
+    <div id="name-screen" class="hidden fade-out">
+        <h1 class="game-title">Qual é o seu nome?</h1>
+        <div class="max-animated-hero" style="font-size: 5rem; margin-bottom: 20px;">🐶</div>
+        <input type="text" id="player-name" placeholder="Digite seu nome" autocomplete="off">
+        <button id="continue-button">Continuar</button>
+    </div>
+
+    <div id="phase-screen" class="hidden fade-out">
+        <h1 id="phase-screen-text" class="game-title phase-title">Fase 2</h1>
+        <div class="max-animated-hero" style="font-size: 5rem; margin-top: 20px;">🌟</div>
+    </div>
+
+    <div id="game-container" class="hidden fade-out">
+        <div id="player-info" class="player-info-container">
+            <div id="greeting-message" class="greeting">Olá, <span id="greeting-name">Amiguinho</span>!</div>
+            <div class="score-phase-group">
+                <div id="score-display" class="score">⭐ Pontos: <span id="score-value">0</span></div>
+                <div id="phase-display" class="phase">🚩 Fase: <span id="phase-value">1</span></div>
+            </div>
+        </div>
+        
+        <div id="top-section">
+            <div id="max-group">
+                <div id="thought-bubble">🍎</div>
+                <div id="max-character">🐶</div>
+            </div>
+            <div id="backpack">🎒</div>
+        </div>
+
+        <div id="feedback-message"></div>
+
+        <div id="options-section" class="difficulty-easy">
+            <div class="option-container" id="container-0">
+                <div class="hitbox" id="option-0" onclick="checkAnswer(0)"></div>
+                <div class="audio-label-group">
+                    <button class="audio-btn" onclick="speakWord(0)">🔊</button>
+                    <span id="label-0" class="item-label"></span>
+                </div>
+            </div>
+            
+            <div class="option-container" id="container-1">
+                <div class="hitbox" id="option-1" onclick="checkAnswer(1)"></div>
+                <div class="audio-label-group">
+                    <button class="audio-btn" onclick="speakWord(1)">🔊</button>
+                    <span id="label-1" class="item-label"></span>
+                </div>
+            </div>
+
+            <div class="option-container hidden" id="container-2">
+                <div class="hitbox" id="option-2" onclick="checkAnswer(2)"></div>
+                <div class="audio-label-group">
+                    <button class="audio-btn" onclick="speakWord(2)">🔊</button>
+                    <span id="label-2" class="item-label"></span>
+                </div>
+            </div>
+
+            <div class="option-container hidden" id="container-3">
+                <div class="hitbox" id="option-3" onclick="checkAnswer(3)"></div>
+                <div class="audio-label-group">
+                    <button class="audio-btn" onclick="speakWord(3)">🔊</button>
+                    <span id="label-3" class="item-label"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
